@@ -1,35 +1,30 @@
 {
   "name": "texture-lab",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Texture Laboratory",
   "main": "index.js",
   "scripts": {
-
     "save": "git add .; git commit -m 'Updated Release'; npm version patch; npm publish; git push --follow-tags;"
-
   },
-
   "type": "module",
-
   "keywords": [
-     "generator",
-     "patterns",
-     "textures",
-     "css"
-   ],
-   "author": "catpea (https://github.com/catpea)",
-   "license": "MIT",
-   "repository": {
-     "type": "git",
-     "url": "git+https://github.com/catpea/texture-lab.git"
-   },
-   "bugs": {
-     "url": "https://github.com/catpea/texture-lab/issues"
-   },
-   "homepage": "https://catpea.github.io/texture-lab",
-   "funding": {
-     "type": "github",
-     "url": "https://github.com/sponsors/catpea"
-   }
-
+    "generator",
+    "patterns",
+    "textures",
+    "css"
+  ],
+  "author": "catpea (https://github.com/catpea)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/catpea/texture-lab.git"
+  },
+  "bugs": {
+    "url": "https://github.com/catpea/texture-lab/issues"
+  },
+  "homepage": "https://catpea.github.io/texture-lab",
+  "funding": {
+    "type": "github",
+    "url": "https://github.com/sponsors/catpea"
+  }
 }
