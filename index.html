@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en" data-bs-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Texture Lab</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+  <style>
+    :root {
+      --vf-line: rgba(255,255,255,.12);
+      --vf-soft: rgba(255,255,255,.72);
+      --vf-muted: rgba(255,255,255,.52);
+      --vf-glow: 0 1rem 4rem rgba(0,0,0,.35);
+    }
+
+    html, body { min-height: 100%; }
+    body {
+      background:
+        radial-gradient(circle at 10% 0%, rgba(255,255,255,.055), transparent 26rem),
+        linear-gradient(135deg, #101214 0%, #181a1f 58%, #111315 100%);
+      color: rgba(255,255,255,.88);
+    }
+
+    .vf-shell { min-height: 100vh; }
+    .vf-navbar { backdrop-filter: blur(14px); border-bottom: 1px solid var(--vf-line); }
+    .vf-card {
+      background: linear-gradient(180deg, rgba(255,255,255,.075), rgba(255,255,255,.04));
+      border: 1px solid var(--vf-line);
+      border-radius: 1.25rem;
+      box-shadow: var(--vf-glow);
+      overflow: hidden;
+    }
+    .vf-card .card-header { border-bottom: 1px solid var(--vf-line); }
+    .vf-hero {
+      border: 1px solid var(--vf-line);
+      border-radius: 1.5rem;
+      background:
+        radial-gradient(circle at 15% 0%, rgba(255,255,255,.12), transparent 26rem),
+        linear-gradient(135deg, rgba(255,255,255,.08), rgba(255,255,255,.035));
+      box-shadow: var(--vf-glow);
+    }
+    .form-control, .form-select { background-color: rgba(0,0,0,.22); border-color: rgba(255,255,255,.16); }
+    .form-control:focus, .form-select:focus { box-shadow: 0 0 0 .2rem rgba(255,255,255,.08); border-color: rgba(255,255,255,.32); }
+    .text-soft { color: var(--vf-soft); }
+    .text-muted-soft { color: var(--vf-muted); }
+    .small-caps { letter-spacing: .08em; text-transform: uppercase; font-size: .72rem; color: var(--vf-muted); }
+    .badge-soft { background: rgba(255,255,255,.10); border: 1px solid rgba(255,255,255,.12); color: rgba(255,255,255,.72); }
+
+    .layer-row {
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.16);
+      border-radius: 1rem;
+      cursor: pointer;
+      transition: transform .12s ease, border-color .12s ease, background .12s ease;
+    }
+    .layer-row:hover { transform: translateY(-1px); border-color: rgba(255,255,255,.22); }
+    .layer-row.active { border-color: rgba(255,255,255,.46); background: rgba(255,255,255,.08); }
+    .layer-row.disabled { opacity: .48; }
+
+    .preview-stage {
+      min-height: 420px;
+      border-radius: 1.25rem;
+      border: 1px solid rgba(255,255,255,.12);
+      background-position: center;
+      background-repeat: repeat;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      position: relative;
+      isolation: isolate;
+    }
+    .preview-stage::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at center, transparent 45%, rgba(0,0,0,.18));
+      z-index: 2;
+    }
+    .preview-plate {
+      position: relative;
+      z-index: 1;
+      width: min(76%, 520px);
+      aspect-ratio: 1;
+      border-radius: 1.25rem;
+      border: 1px solid rgba(255,255,255,.18);
+      box-shadow: 0 1.2rem 4rem rgba(0,0,0,.45);
+      background-repeat: repeat;
+    }
+    canvas.pixel-canvas {
+      image-rendering: pixelated;
+      width: 100%;
+      max-width: 260px;
+      border: 1px solid rgba(255,255,255,.16);
+      border-radius: 1rem;
+      background: rgba(0,0,0,.2);
+    }
+    .texture-chip {
+      border: 1px solid rgba(255,255,255,.14);
+      background-repeat: repeat;
+      border-radius: 1rem;
+      min-height: 5rem;
+    }
+    textarea.code-box {
+      min-height: 9rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: .78rem;
+    }
+
+    app-grid {
+      display: grid;
+      gap: 1.5rem;
+      grid-template-columns: 1fr;
+      align-items: start;
+    }
+    @media (min-width: 768px) {
+      app-grid[columns="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      app-grid[columns="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    /* grid items: custom elements are inline by default; force block so they fill cells */
+    app-grid > * { display: block; min-width: 0; }
+
+    .filters-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <application-context>
+    <app-shell>
+      <app-navbar brand="Texture Lab"></app-navbar>
+      <app-container>
+        <hero-section
+          title="Generative transparent grayscale texture studio"
+          text="Arrange delicate seeded generators and dynamic filters like Photoshop layers. Export a tiny tileable PNG or a base64 CSS background-image."
+        ></hero-section>
+
+        <ui-card title="Texture Controls" icon="bi-magic">
+          <global-controls></global-controls>
+        </ui-card>
+
+        <app-grid columns="3">
+          <ui-card title="Stack" icon="bi-layers">
+            <stack-panel></stack-panel>
+          </ui-card>
+          <ui-card title="Generator" icon="bi-sliders2-vertical">
+            <layer-editor></layer-editor>
+          </ui-card>
+          <ui-card title="Live Tile Preview" icon="bi-grid-3x3-gap">
+            <preview-panel></preview-panel>
+          </ui-card>
+        </app-grid>
+
+        <ui-card title="Layer Filters" icon="bi-funnel">
+          <filters-panel></filters-panel>
+        </ui-card>
+
+        <app-grid columns="2">
+          <ui-card title="Export" icon="bi-download">
+            <export-panel></export-panel>
+          </ui-card>
+          <ui-card title="Preset Library" icon="bi-stars">
+            <preset-panel></preset-panel>
+          </ui-card>
+        </app-grid>
+      </app-container>
+    </app-shell>
+  </application-context>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
